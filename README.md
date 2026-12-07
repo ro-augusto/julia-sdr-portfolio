@@ -35,11 +35,11 @@ Node.js 22 or newer. The demo uses fictional CRM and WhatsApp events, an in-memo
 
 ![A new inbound message is accepted with the decision blocked_human.](docs/media/05-blocked.png)
 
-## Two decisions worth reviewing
+## Lead ownership and duplicate events
 
-**A reassignment is a change in ownership, not a reason to wait.** Delaying follow-ups would postpone the problem: the person assigned in the CRM could still be different when the next run starts. The operational flow checks whether the lead is still eligible before sending proactive follow-ups. A later message initiated by the lead is evaluated separately; it doesn't silently transfer ownership back to the assistant. After a human handoff, some operational paths can send a canned acknowledgment, but do not re-enter AI qualification.
+**Lead ownership.** Waiting longer before a follow-up doesn't fix a stale CRM assignment. Júlia checks whether the lead is still eligible before sending one. If the lead writes back, that message is handled separately: it doesn't hand the conversation back to the AI. After a broker takes over, an automated acknowledgment may still be sent, but AI qualification stays off.
 
-**A replay should not run the handler again.** [The portable ingress](core/ingress.mjs) deduplicates by account, source, provider and event ID. Its store is in memory, so this guarantee is only for a local run. The [PostgreSQL handoff demo](infra/schema.handoff.sql) persists incoming events and checks conversation ownership before inserting an outbox record. The [WAHA acknowledgment fixture](test/waha-demo.test.mjs) covers a related case: a server accepting a send is not proof of delivery, so a delayed device acknowledgment is not a reason to resend.
+**Duplicate events.** A provider can retry a webhook without sending a new message. The [Node.js demo](core/ingress.mjs) filters repeats by account, source, provider and event ID. Its event store resets on restart. The [PostgreSQL demo](infra/schema.handoff.sql) stores event IDs and checks who owns the conversation before queuing a reply. The [WAHA tests](test/waha-demo.test.mjs) cover a separate case: when the server accepts a send but the device hasn't acknowledged it yet, the message stays pending rather than being sent again.
 
 ## Architecture and verification
 
