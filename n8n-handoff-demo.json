@@ -1,0 +1,56 @@
+{
+  "id": "JuliaDemoHandoff",
+  "name": "Julia SDR - persistent handoff demo",
+  "nodes": [
+    {
+      "name": "Run local fixture",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "id": "a8c5014e-2517-4d48-9c4b-2b9d3847aa20"
+    },
+    {
+      "name": "Persist and verify handoff",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "SELECT julia_demo.run_handoff() AS result;",
+        "options": {}
+      },
+      "position": [
+        280,
+        0
+      ],
+      "id": "eac14371-a2c0-48af-882e-19fd941558d8",
+      "credentials": {
+        "postgres": {
+          "id": "JuliaDemoPostgres",
+          "name": "Julia Demo Postgres"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Run local fixture": {
+      "main": [
+        [
+          {
+            "node": "Persist and verify handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

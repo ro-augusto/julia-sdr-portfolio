@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+coverage/
+*.log
+*.zip
+*.pem
+*.key
+exports/
+fixtures/private/

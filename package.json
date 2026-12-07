@@ -1,0 +1,11 @@
+{
+  "name": "julia-sdr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Provider-neutral ingress adapters and conversation policy for a real-estate SDR.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs waha-demo.test.mjs",
+    "demo": "node demo.mjs"
+  }
+}
