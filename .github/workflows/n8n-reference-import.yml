@@ -3,9 +3,9 @@ name: n8n reference import
 on:
   pull_request:
     paths:
-      - n8n-operational-reference.json
-      - verify-operational-workflows.mjs
-      - check-operational-import.sh
+      - n8n/n8n-operational-reference.json
+      - n8n/verify-operational-workflows.mjs
+      - n8n/check-operational-import.sh
       - .github/workflows/n8n-reference-import.yml
 
 permissions:
@@ -17,4 +17,4 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - run: bash check-operational-import.sh
+      - run: bash n8n/check-operational-import.sh
