@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applyWahaAck, createWahaTextMapper } from './waha-demo.mjs';
+import { applyWahaAck, createWahaTextMapper } from '../adapters/whatsapp/waha-demo.mjs';
 
 const session = 'demo';
 const message = { event: 'message', session, payload: {

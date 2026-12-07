@@ -3,7 +3,7 @@
 Run the imported n8n workflows with the production-shaped PostgreSQL schema and synthetic CRM, WAHA, and model responses:
 
 ```sh
-bash smoke-operational-lab.sh
+bash infra/smoke-operational-lab.sh
 ```
 
 Use a local Docker Compose v2 installation with Node.js 22+ and OpenSSL. The script starts a disposable Compose project with no published ports and an internal network, seeds a fictional seller and module, and replaces provider addresses and credentials only in an ephemeral copy of the reference workflows. It starts the CRM and WhatsApp webhooks in that copy. A lab-only webhook runs one reactivation tick at a fixed business hour; real schedules and manual triggers stay off. Production is never contacted.

@@ -29,7 +29,7 @@ done
 curl -fsS http://127.0.0.1:8080/healthz/readiness > /dev/null
 
 "${compose[@]}" run --rm --no-deps -T --entrypoint sh \
-  -v "$PWD/n8n-handoff-demo.json:/tmp/n8n-handoff-demo.json:ro" n8n -eu <<'INNER'
+  -v "$PWD/../n8n/n8n-handoff-demo.json:/tmp/n8n-handoff-demo.json:ro" n8n -eu <<'INNER'
 umask 077
 credentials="$(mktemp)"
 trap 'rm -f "$credentials"' EXIT

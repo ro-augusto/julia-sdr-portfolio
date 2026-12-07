@@ -1,4 +1,4 @@
-import { createWhatsAppMapper } from './adapters/whatsapp/index.mjs';
+import { createWhatsAppMapper } from './index.mjs';
 
 export function createWahaTextMapper(session) {
   if (typeof session !== 'string' || !session) throw new TypeError('A WAHA session is required');

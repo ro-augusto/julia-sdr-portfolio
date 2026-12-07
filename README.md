@@ -1,6 +1,8 @@
 # Júlia SDR
 
-Júlia handles the first conversation with real-estate leads and passes it to a broker. The rule that matters most: **after a broker takes over, a new message must not queue an AI reply.** Retrying an event is not a reason to send a second reply, either.
+Júlia qualifies real-estate leads from a CRM or WhatsApp and hands the conversation to a broker. Two things make that less straightforward than a chatbot demo: a provider can deliver the same event twice, and the broker assigned to a lead can change while an automation is waiting to run.
+
+This repository contains a reproducible local demo and an inactive reference of the n8n workflows. It does not include production data, credentials or provider accounts.
 
 ## Run it locally
 
@@ -33,13 +35,21 @@ Node.js 22 or newer. The demo uses fictional CRM and WhatsApp events, an in-memo
 
 ![A new inbound message is accepted with the decision blocked_human.](docs/media/05-blocked.png)
 
-## How it runs outside the demo
+## Two decisions worth reviewing
+
+**A reassignment is a change in ownership, not a reason to wait.** Delaying follow-ups would postpone the problem: the person assigned in the CRM could still be different when the next run starts. The operational flow checks whether the lead is still eligible before sending proactive follow-ups. A later message initiated by the lead is evaluated separately; it doesn't silently transfer ownership back to the assistant. After a human handoff, some operational paths can send a canned acknowledgment, but do not re-enter AI qualification.
+
+**A replay should not run the handler again.** [The portable ingress](core/ingress.mjs) deduplicates by account, source, provider and event ID. Its store is in memory, so this guarantee is only for a local run. The [PostgreSQL handoff demo](infra/schema.handoff.sql) persists incoming events and checks conversation ownership before inserting an outbox record. The [WAHA acknowledgment fixture](test/waha-demo.test.mjs) covers a related case: a server accepting a send is not proof of delivery, so a delayed device acknowledgment is not a reason to resend.
+
+## Architecture and verification
 
 ![C2S and WAHA send events through Nginx to n8n. PostgreSQL stores conversation and delivery state.](docs/media/architecture.svg)
 
-The local Node demo normalizes provider payloads before applying conversation rules. The operational n8n workflows still expect **C2S and WAHA** payloads. To plug in another provider, adapt its event fields, lead ownership and outbound delivery. Changing the endpoint alone is not enough.
+| Start here | What it verifies |
+| --- | --- |
+| `npm test` | 23 local checks covering adapters, replay, handoff, and delayed WAHA acknowledgment. No services or credentials. |
+| [Docker handoff demo](docs/handoff.md) | Real n8n and PostgreSQL with synthetic events. The first reply is queued; replay and post-handoff messages add none. |
+| [Operational lab](docs/operational-lab.md) | The exported workflow chain against mocked C2S, WAHA and model APIs. Includes fixed-time reactivation, audio fallback, and a seeded pgvector lookup. |
+| [Infrastructure guide](docs/infrastructure.md) and [n8n reference](docs/n8n.md) | Compose, PostgreSQL/pgvector, Nginx and 14 inactive workflow exports. Not a production restore. |
 
-- [Docker handoff demo](HANDOFF-DEMO.md): n8n and PostgreSQL persist synthetic events and verify the reply block.
-- [Operational lab](OPERATIONAL-LAB.md): runs the workflow chain against mock C2S, WAHA and model APIs.
-- [Deployment and workflow reference](DEPLOYMENT-REFERENCE.md): Docker, PostgreSQL/pgvector and Nginx. The [14 exported workflows](OPERATIONAL-WORKFLOWS.md) are inactive by default and contain no production credentials or records.
-- Adapter contracts: [CRM](docs/crm.md) and [WhatsApp](docs/whatsapp.md).
+`core/` and `adapters/` are the portable entry point. The [CRM](docs/crm.md) and [WhatsApp](docs/whatsapp.md) adapters map incoming payloads into a shared event shape. The production-derived workflows in `n8n/` still expect **C2S and WAHA** contracts: changing vendors means mapping identity, ownership and delivery behavior, not just swapping a URL. The lab does not validate real provider credentials, real speech recognition quality or the wall-clock schedule.
