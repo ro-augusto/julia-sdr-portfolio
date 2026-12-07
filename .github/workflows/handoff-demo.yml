@@ -1,0 +1,23 @@
+name: Handoff demo
+
+on:
+  pull_request:
+    paths:
+      - compose.yaml
+      - nginx.demo.conf
+      - schema.demo.sql
+      - schema.handoff.sql
+      - n8n-handoff-demo.json
+      - smoke-handoff.sh
+      - .github/workflows/handoff-demo.yml
+
+permissions:
+  contents: read
+
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: bash smoke-handoff.sh

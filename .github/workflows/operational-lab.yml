@@ -1,0 +1,24 @@
+name: Operational lab
+
+on:
+  pull_request:
+    paths:
+      - n8n-operational-reference.json
+      - n8n-credential-bindings.json
+      - schema.reference.sql
+      - compose.operational-lab.yaml
+      - operational-lab.mjs
+      - operational-lab-seed.sql
+      - smoke-operational-lab.sh
+      - .github/workflows/operational-lab.yml
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: bash smoke-operational-lab.sh
