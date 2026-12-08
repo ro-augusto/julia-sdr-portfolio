@@ -25,13 +25,13 @@
     </g>
     <g fill="#f4f8fa" font-size="20" font-weight="700">
       <text x="56" y="145">C2S CRM</text><text x="56" y="235">WhatsApp · WAHA</text>
-      <text x="298" y="189">Nginx</text><text x="496" y="183">n8n orchestration</text>
+      <text x="298" y="189">Nginx</text><text id="orchestration-title" x="496" y="180">n8n orchestration</text>
       <text x="756" y="144">PostgreSQL</text><text x="756" y="237">Model + catalog</text>
       <text x="496" y="343" font-size="18">Reply via WAHA or hand off to a broker in the CRM</text>
     </g>
     <g fill="#b1c2ce" font-size="15">
       <text x="56" y="167">Lead / assignment events</text><text x="56" y="257">Text and audio events</text>
-      <text x="298" y="212">Reverse proxy</text><text x="496" y="211">Deduplication · policy · routing</text>
+      <text x="298" y="212">Reverse proxy</text><text id="orchestration-detail" x="496" y="208"><tspan x="496">Deduplication</tspan><tspan x="496" dy="19">Policy and routing</tspan></text>
       <text x="756" y="167">Inbox, owner, outbox</text><text x="756" y="260">Consulted when needed</text>
       <text x="496" y="363">Human ownership blocks new AI replies.</text>
       <text x="40" y="410">The portable Node.js demo runs separately, with synthetic events and no services.</text>
