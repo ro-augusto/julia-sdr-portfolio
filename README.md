@@ -4,36 +4,29 @@ Júlia qualifies real-estate leads from a CRM or WhatsApp and hands the conversa
 
 This repository contains a reproducible local demo and an inactive reference of the n8n workflows. It does not include production data, credentials or provider accounts.
 
-## Run it locally
+## How Júlia works
+
+![C2S and WAHA send events through Nginx to n8n. PostgreSQL stores conversation and delivery state.](docs/media/architecture.svg)
+
+## Run the demo
 
 ```sh
 npm run demo
 npm test
 ```
 
-Node.js 22 or newer. The demo uses fictional CRM and WhatsApp events, an in-memory store, and a reply template. It does not call a model or send messages.
+Requires Node.js 22 or newer. The demo uses fictional CRM and WhatsApp events, an in-memory store, and a reply template. It doesn't call a model or send messages.
 
-## Walkthrough
+A lead asks for an apartment with three bedrooms. The same WhatsApp event arrives twice. A broker then takes over, and the lead sends a new message. The demo ignores the replay and blocks a new AI reply after handoff. Only the original reply is queued.
 
-**1. A lead arrives from the CRM.**
+Selected fields from `npm run demo`:
 
-![The CRM adapter accepts lead-demo-42.](docs/media/01-crm.png)
-
-**2. A WhatsApp message joins the same conversation.** The policy picks up the correction to three bedrooms. The demo queues one reply.
-
-![A synthetic WhatsApp message changes the room count to three; one reply is queued.](docs/media/02-reply.png)
-
-**3. The same event is delivered again.** The ingress recognizes the event ID and does not run the reply handler a second time.
-
-![The replay returns duplicate; the reply count stays at one.](docs/media/03-replay.png)
-
-**4. A broker takes over.**
-
-![Conversation owner changes to human.](docs/media/04-handoff.png)
-
-**5. The next message is still accepted.** It does not queue an AI reply. The final count is still one.
-
-![A new inbound message is accepted with the decision blocked_human.](docs/media/05-blocked.png)
+```text
+replay.status                 duplicate
+owner                         human
+afterHandoff.result.decision  blocked_human
+queuedReplies                 1
+```
 
 ## Lead ownership and duplicate events
 
@@ -41,9 +34,7 @@ Node.js 22 or newer. The demo uses fictional CRM and WhatsApp events, an in-memo
 
 **Duplicate events.** A provider can retry a webhook without sending a new message. The [Node.js demo](core/ingress.mjs) filters repeats by account, source, provider and event ID. Its event store resets on restart. The [PostgreSQL demo](infra/schema.handoff.sql) stores event IDs and checks who owns the conversation before queuing a reply. The [WAHA tests](test/waha-demo.test.mjs) cover a separate case: when the server accepts a send but the device hasn't acknowledged it yet, the message stays pending rather than being sent again.
 
-## Architecture and verification
-
-![C2S and WAHA send events through Nginx to n8n. PostgreSQL stores conversation and delivery state.](docs/media/architecture.svg)
+## Verification
 
 | Start here | What it verifies |
 | --- | --- |
